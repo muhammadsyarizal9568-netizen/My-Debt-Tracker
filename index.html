@@ -33,7 +33,7 @@ form{display:none;background:var(--panel);border:1px solid var(--line);border-ra
    <div class="field"><label for="months">Bulan berbaki</label><input id="months" type="number" min="1" step="1" required placeholder="20"></div>
    <div class="field"><label for="date">Tarikh bayaran seterusnya</label><input id="date" type="date"></div>
   </div>
-  <div class="formbuttons"><button type="button" class="secondary" id="cancel">Batal</button><button class="primary" type="submit">Simpan hutang</button></div>
+  <div class="formbuttons"><button type="button" class="secondary" id="cancel">Batal</button><button class="primary" type="submit" id="saveButton">Simpan hutang</button></div>
  </form>
  <div id="debts"></div>
  <div class="history" id="history"></div>
@@ -41,7 +41,7 @@ form{display:none;background:var(--panel);border:1px solid var(--line);border-ra
 </main>
 <script>
 const KEY='myDebtTracker_v1';
-let debts=[],history=[];
+let debts=[],history=[],editingIndex=null;
 const money=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');debts=Array.isArray(x.debts)?x.debts:[];history=Array.isArray(x.history)?x.history:[]}catch(e){debts=[];history=[]}}
 function save(){localStorage.setItem(KEY,JSON.stringify({debts,history}))}
@@ -65,17 +65,18 @@ function render(){
   const dt=document.createElement('span');dt.textContent=d.date?'Seterusnya: '+d.date:'Tarikh belum ditetapkan';sub.append(p,dt);
   const bar=document.createElement('div');bar.className='progress';const fill=document.createElement('i');fill.style.width=paid+'%';bar.append(fill);
   const actions=document.createElement('div');actions.className='actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.style.padding='8px 10px';edit.style.fontSize='12px';edit.onclick=()=>{editingIndex=i;document.getElementById('name').value=d.name;document.getElementById('balance').value=d.balance;document.getElementById('payment').value=d.payment;document.getElementById('months').value=d.months;document.getElementById('date').value=d.date||'';document.getElementById('saveButton').textContent='Simpan perubahan';form.style.display='block';form.scrollIntoView({behavior:'smooth',block:'start'});};
   const remove=document.createElement('button');remove.className='danger';remove.textContent='Buang';remove.onclick=()=>{if(confirm('Buang rekod '+d.name+'?')){debts.splice(i,1);save();render()}};
   const mark=document.createElement('button');mark.className='paid';mark.textContent='Bayaran dibuat';mark.onclick=()=>{if(!confirm('Rekod bayaran '+money(d.payment)+' untuk '+d.name+'?'))return;d.balance=Math.max(0,Number(d.balance)-Number(d.payment));d.months=Math.max(0,Number(d.months)-1);history.unshift({name:d.name,amount:d.payment,date:new Date().toLocaleDateString('ms-MY')});if(d.balance<=0||d.months<=0){if(confirm('Hutang ini sudah selesai. Buang daripada senarai aktif?'))debts.splice(i,1)}save();render()};
-  actions.append(remove,mark);el.append(title,bal,sub,bar,actions);root.append(el);
+  actions.append(edit,remove,mark);el.append(title,bal,sub,bar,actions);root.append(el);
  });
  const h=document.getElementById('history');h.innerHTML='';
  if(history.length){const heading=document.createElement('b');heading.textContent='Bayaran terkini';h.append(heading);history.slice(0,5).forEach(x=>{const line=document.createElement('div');line.textContent='✓ '+x.name+' — '+money(x.amount)+' ('+x.date+')';h.append(line)})}
 }
 const form=document.getElementById('debtForm');
-document.getElementById('showForm').onclick=()=>{form.style.display='block';document.getElementById('name').focus()};
-document.getElementById('cancel').onclick=()=>{form.reset();form.style.display='none'};
-form.onsubmit=e=>{e.preventDefault();const d={name:document.getElementById('name').value.trim(),balance:Number(document.getElementById('balance').value),initial:Number(document.getElementById('balance').value),payment:Number(document.getElementById('payment').value),months:Number(document.getElementById('months').value),date:document.getElementById('date').value};if(!d.name||d.balance<=0||d.payment<0||d.months<1)return;debts.push(d);save();render();form.reset();form.style.display='none'};
+document.getElementById('showForm').onclick=()=>{editingIndex=null;form.reset();document.getElementById('saveButton').textContent='Simpan hutang';form.style.display='block';document.getElementById('name').focus()};
+document.getElementById('cancel').onclick=()=>{editingIndex=null;form.reset();document.getElementById('saveButton').textContent='Simpan hutang';form.style.display='none'};
+form.onsubmit=e=>{e.preventDefault();const old=editingIndex===null?null:debts[editingIndex];const d={name:document.getElementById('name').value.trim(),balance:Number(document.getElementById('balance').value),initial:old?old.initial:Number(document.getElementById('balance').value),payment:Number(document.getElementById('payment').value),months:Number(document.getElementById('months').value),date:document.getElementById('date').value};if(!d.name||d.balance<=0||d.payment<0||d.months<1)return;if(editingIndex===null)debts.push(d);else debts[editingIndex]=d;editingIndex=null;save();render();form.reset();form.style.display='none';document.getElementById('saveButton').textContent='Simpan hutang'};
 load();render();
 </script>
 </body></html>
