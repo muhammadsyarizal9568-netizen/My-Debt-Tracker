@@ -24,7 +24,7 @@ body[data-theme="navy"]{--bg:#0b1428;--panel:#14213b;--panel2:#1e3152;--muted:#a
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://opvqmpjdwyusndusphsk.supabase.co';
-const SUPABASE_KEY='sb_publishable_ORsV3pztHZxUcTJO6lL8L8A_b0TC1HBw';
+const SUPABASE_KEY='sb_publishable_ORsV3pztHZxUcTJO6lL8lA_b0TC1HBw';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const KEY='myDebtTracker_v1';let debts=[],history=[],editingId=null,user=null,isSignup=false;
 const $=id=>document.getElementById(id),money=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -67,8 +67,8 @@ const translations={
 'Contoh: Personal Loan / Sewa rumah':'Example: Personal Loan / House rent'
 };
 function translateText(s){
- if(appLang==='ms') return Object.entries(translations).find(([en])=>en===s)?.[1]||s;
- return Object.entries(translations).find(([,ms])=>ms===s)?.[0]||s;
+ if(appLang==='en') return Object.entries(translations).find(([,ms])=>ms===s)?.[0]||s;
+ return Object.entries(translations).find(([en])=>en===s)?.[1]||s;
 }
 function applyLanguage(){
  document.documentElement.lang=appLang;
