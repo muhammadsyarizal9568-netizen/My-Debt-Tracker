@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131c">
+<title>MY DEBT TRACKER</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#1a2030;--panel2:#222a3d;--muted:#9ba7bd;--text:#f5f7fb;--accent:#83e0bd;--line:#30394e;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#111725,#0e1119 55%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:680px;margin:0 auto;padding:24px 0 40px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:2px;font-weight:800}.top h1{font-size:24px;margin:5px 0 0;letter-spacing:.3px}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:7px 10px}
+.summary{background:linear-gradient(135deg,#25364a,#1b2637);border:1px solid #3b5264;border-radius:20px;padding:20px;margin-bottom:14px}.summary small{color:#c1d1dc}.big{font-size:32px;font-weight:800;margin:8px 0 18px;letter-spacing:-1px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#ffffff0d;border-radius:12px;padding:12px}.stat span{display:block;color:#c1d1dc;font-size:12px}.stat b{display:block;margin-top:5px;font-size:18px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.sectionhead h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+button{border:0;border-radius:12px;padding:12px 14px;font-weight:750;font-size:14px;cursor:pointer}.primary{background:var(--accent);color:#10221d}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{background:#482a34;color:#ffc0c0;padding:8px 10px;font-size:12px}.paid{background:#25463e;color:#a9f0d4;padding:9px 11px;font-size:12px}
+.debt{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:11px}.debtrow{display:flex;justify-content:space-between;gap:12px}.debtname{font-weight:800;font-size:16px}.balance{font-size:20px;font-weight:800;margin-top:9px}.subline{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}.progress{height:7px;background:#30394e;border-radius:10px;overflow:hidden;margin:13px 0 12px}.progress i{display:block;height:100%;background:var(--accent);border-radius:10px}.actions{display:flex;gap:8px;justify-content:flex-end}.empty{border:1px dashed #46516a;border-radius:15px;padding:25px;text-align:center;color:var(--muted)}
+form{display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.field{margin-bottom:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}input{width:100%;background:#111725;border:1px solid #39445b;color:var(--text);border-radius:10px;padding:12px;font-size:16px;min-height:44px}input:focus{outline:2px solid #83e0bd66;border-color:var(--accent)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formbuttons{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.history{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}.foot{text-align:center;color:#6f7b91;font-size:11px;margin-top:30px}
+@media(max-width:420px){.big{font-size:28px}.top h1{font-size:21px}.formgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><div class="eyebrow">PERSONAL FINANCE</div><h1>MY DEBT TRACKER</h1></div><div class="tag">MY PHONE</div></div>
+ <section class="summary">
+  <small>JUMLAH BAKI HUTANG</small><div class="big" id="total">RM 0.00</div>
+  <div class="stats"><div class="stat"><span>Komitmen bulanan</span><b id="monthly">RM 0.00</b></div><div class="stat"><span>Hutang aktif</span><b id="count">0</b></div></div>
+ </section>
+ <div class="sectionhead"><h2>Senarai hutang</h2><button class="primary" id="showForm">+ Tambah</button></div>
+ <form id="debtForm">
+  <div class="field"><label for="name">Nama hutang / komitmen</label><input id="name" required maxlength="45" placeholder="Contoh: Personal Loan"></div>
+  <div class="formgrid">
+   <div class="field"><label for="balance">Baki hutang (RM)</label><input id="balance" type="number" min="0.01" step="0.01" required placeholder="5000"></div>
+   <div class="field"><label for="payment">Bayaran bulanan (RM)</label><input id="payment" type="number" min="0" step="0.01" required placeholder="250"></div>
+   <div class="field"><label for="months">Bulan berbaki</label><input id="months" type="number" min="1" step="1" required placeholder="20"></div>
+   <div class="field"><label for="date">Tarikh bayaran seterusnya</label><input id="date" type="date"></div>
+  </div>
+  <div class="formbuttons"><button type="button" class="secondary" id="cancel">Batal</button><button class="primary" type="submit">Simpan hutang</button></div>
+ </form>
+ <div id="debts"></div>
+ <div class="history" id="history"></div>
+ <div class="foot">Data disimpan dalam browser telefon ini sahaja. Jangan clear website data jika mahu kekalkan rekod.</div>
+</main>
+<script>
+const KEY='myDebtTracker_v1';
+let debts=[],history=[];
+const money=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');debts=Array.isArray(x.debts)?x.debts:[];history=Array.isArray(x.history)?x.history:[]}catch(e){debts=[];history=[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify({debts,history}))}
+function render(){
+ const total=debts.reduce((s,d)=>s+Number(d.balance),0),monthly=debts.reduce((s,d)=>s+Number(d.payment),0);
+ document.getElementById('total').textContent=money(total);
+ document.getElementById('monthly').textContent=money(monthly);
+ document.getElementById('count').textContent=debts.length;
+ const root=document.getElementById('debts');root.innerHTML='';
+ if(!debts.length){root.innerHTML='<div class="empty">Belum ada hutang direkodkan.<br>Tekan <b>+ Tambah</b> untuk mula.</div>'}
+ debts.forEach((d,i)=>{
+  const initial=Math.max(Number(d.initial)||Number(d.balance),1),paid=Math.max(0,Math.min(100,(1-Number(d.balance)/initial)*100));
+  const el=document.createElement('article');el.className='debt';
+  const title=document.createElement('div');title.className='debtrow';
+  const name=document.createElement('div');name.className='debtname';name.textContent=d.name;
+  const month=document.createElement('div');month.className='muted';month.textContent=(d.months||0)+' bulan lagi';
+  title.append(name,month);
+  const bal=document.createElement('div');bal.className='balance';bal.textContent=money(d.balance);
+  const sub=document.createElement('div');sub.className='subline';
+  const p=document.createElement('span');p.textContent='Bayaran: '+money(d.payment)+'/bulan';
+  const dt=document.createElement('span');dt.textContent=d.date?'Seterusnya: '+d.date:'Tarikh belum ditetapkan';sub.append(p,dt);
+  const bar=document.createElement('div');bar.className='progress';const fill=document.createElement('i');fill.style.width=paid+'%';bar.append(fill);
+  const actions=document.createElement('div');actions.className='actions';
+  const remove=document.createElement('button');remove.className='danger';remove.textContent='Buang';remove.onclick=()=>{if(confirm('Buang rekod '+d.name+'?')){debts.splice(i,1);save();render()}};
+  const mark=document.createElement('button');mark.className='paid';mark.textContent='Bayaran dibuat';mark.onclick=()=>{if(!confirm('Rekod bayaran '+money(d.payment)+' untuk '+d.name+'?'))return;d.balance=Math.max(0,Number(d.balance)-Number(d.payment));d.months=Math.max(0,Number(d.months)-1);history.unshift({name:d.name,amount:d.payment,date:new Date().toLocaleDateString('ms-MY')});if(d.balance<=0||d.months<=0){if(confirm('Hutang ini sudah selesai. Buang daripada senarai aktif?'))debts.splice(i,1)}save();render()};
+  actions.append(remove,mark);el.append(title,bal,sub,bar,actions);root.append(el);
+ });
+ const h=document.getElementById('history');h.innerHTML='';
+ if(history.length){const heading=document.createElement('b');heading.textContent='Bayaran terkini';h.append(heading);history.slice(0,5).forEach(x=>{const line=document.createElement('div');line.textContent='✓ '+x.name+' — '+money(x.amount)+' ('+x.date+')';h.append(line)})}
+}
+const form=document.getElementById('debtForm');
+document.getElementById('showForm').onclick=()=>{form.style.display='block';document.getElementById('name').focus()};
+document.getElementById('cancel').onclick=()=>{form.reset();form.style.display='none'};
+form.onsubmit=e=>{e.preventDefault();const d={name:document.getElementById('name').value.trim(),balance:Number(document.getElementById('balance').value),initial:Number(document.getElementById('balance').value),payment:Number(document.getElementById('payment').value),months:Number(document.getElementById('months').value),date:document.getElementById('date').value};if(!d.name||d.balance<=0||d.payment<0||d.months<1)return;debts.push(d);save();render();form.reset();form.style.display='none'};
+load();render();
+</script>
+</body></html>
