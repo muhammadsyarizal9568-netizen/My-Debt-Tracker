@@ -23,7 +23,7 @@ body[data-theme="navy"]{--bg:#0b1428;--panel:#14213b;--panel2:#1e3152;--muted:#a
 #appName{cursor:pointer}#appName:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:5px}
 /* Refined settings experience */
 .iconbtn{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--text);box-shadow:0 5px 16px #0002}
-.iconbtn svg{width:20px;height:20px}.settings-overlay{position:fixed;inset:0;z-index:90000;background:#050811b8;backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center;padding:16px}.settings-overlay.open{display:flex}.settings-sheet{width:min(100%,520px);max-height:min(82vh,720px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 80px #0008;animation:sheetIn .2s ease-out}@keyframes sheetIn{from{transform:translateY(18px);opacity:.6}to{transform:translateY(0);opacity:1}}.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.settings-head h2{margin:0;font-size:21px}.settings-group{border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 48%,transparent);border-radius:17px;padding:15px;margin:12px 0}.settings-label{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:10px}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.settings-row p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.45}.settings-row strong{font-size:14px}.settings-theme{display:flex;gap:8px;flex-wrap:wrap}.settings-theme button{flex:1;min-width:100px}.settings-overlay .authbox{margin:0;padding:0;border:0;background:transparent}.settings-overlay .authbox h2{font-size:16px}.settings-overlay .authbox p{margin:7px 0 12px}.settings-close{border-radius:50%;width:36px;height:36px;padding:0;font-size:20px}.settings-foot{color:var(--muted);font-size:11px;text-align:center;margin-top:14px}
+.iconbtn svg{width:20px;height:20px}.settings-overlay{position:fixed;inset:0;z-index:90000;background:#050811b8;backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center;padding:16px}.settings-overlay.open{display:flex}.settings-sheet{width:min(100%,520px);max-height:min(82vh,720px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 80px #0008;animation:sheetIn .2s ease-out}@keyframes sheetIn{from{transform:translateY(18px);opacity:.6}to{transform:translateY(0);opacity:1}}.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.settings-head h2{margin:0;font-size:21px}.settings-group{border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 48%,transparent);border-radius:17px;padding:15px;margin:12px 0}.settings-label{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:10px}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.settings-row p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.45}.settings-row strong{font-size:14px}.settings-theme{display:flex;gap:8px;flex-wrap:wrap}.settings-theme button{flex:1;min-width:100px}.settings-overlay .authbox{margin:0;padding:0;border:0;background:transparent}.settings-overlay .authbox h2{font-size:16px}.settings-overlay .authbox p{margin:7px 0 12px}.settings-close{border-radius:50%;width:36px;height:36px;padding:0;font-size:20px}.settings-foot{color:var(--muted);font-size:11px;text-align:center;margin-top:14px}.security-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.security-status{font-size:12px;color:var(--muted)}.security-actions{display:flex;align-items:center;gap:12px}.switch{position:relative;display:inline-flex;width:42px;height:24px;flex:0 0 auto}.switch input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.switch-track{position:absolute;inset:0;border-radius:20px;background:#596273;transition:.2s;cursor:pointer}.switch-track:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.switch input:checked+.switch-track{background:var(--accent)}.switch input:checked+.switch-track:before{transform:translateX(18px)}.switch input:focus-visible+.switch-track{outline:2px solid var(--accent);outline-offset:3px}.text-action{background:transparent;color:var(--muted);padding:5px 0;font-size:11px;text-decoration:underline;text-underline-offset:3px}.text-action:active{color:var(--red)}
 @media(min-width:600px){.settings-overlay{align-items:center}.settings-sheet{border-radius:24px}}
 
 .history-actions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto}
@@ -55,7 +55,7 @@ body[data-theme="navy"]{--bg:#0b1428;--panel:#14213b;--panel2:#1e3152;--muted:#a
 </main>
 <div class="settings-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-sheet"><div class="settings-head"><div><div class="eyebrow">PERSONAL FINANCE</div><h2 id="settingsTitle">Settings</h2></div><button class="secondary settings-close" id="settingsClose" type="button" aria-label="Close settings">×</button></div>
 <div class="settings-group"><div class="settings-label">Appearance</div><div class="settings-row"><div><strong>App theme</strong><p>Choose the look of your finance tracker.</p></div><span class="muted" id="themeCurrent">Dark</span></div><div class="settings-theme" style="margin-top:12px"><button class="secondary" type="button" data-theme-choice="dark">Dark</button><button class="secondary" type="button" data-theme-choice="light">Light</button><button class="secondary" type="button" data-theme-choice="navy">Navy</button><button class="secondary" type="button" data-theme-choice="emerald">Emerald</button></div></div>
-<div class="settings-group"><div class="settings-label">Security</div><div class="settings-row"><div><strong>Face ID & passkey</strong><p>Register this iPhone to unlock your finance app.</p></div><span style="font-size:22px">⌁</span></div><div id="securityBox" style="margin-top:12px"><button class="primary" id="enablePasskey" type="button">Enable Face ID / Passkey</button><div id="passkeyMsg" class="notice hidden"></div></div></div>
+<div class="settings-group"><div class="settings-label">Security</div><div class="settings-row"><div><strong>Face ID & passkey</strong><p>Register this iPhone to unlock your finance app.</p></div><span style="font-size:22px">⌁</span></div><div id="securityBox"><div class="security-controls"><div><strong style="font-size:13px">App Lock</strong><div class="security-status" id="securityStatus">Checking passkey…</div></div><div class="security-actions"><label class="switch" title="Enable or disable App Lock"><input id="appLockToggle" type="checkbox" aria-label="Enable App Lock"><span class="switch-track"></span></label><button class="text-action" id="removePasskey" type="button">Remove passkey</button></div></div><button class="secondary" id="enablePasskey" type="button" style="display:none">Enable Face ID / Passkey</button><div id="passkeyMsg" class="notice hidden"></div></div></div>
 <div class="settings-foot">Your security settings apply to this device.</div></div></div>
 <div id="appLock" class="hidden" style="position:fixed;inset:0;z-index:99999;background:#10131c;display:flex;align-items:center;justify-content:center;padding:24px">
  <div class="authbox" style="width:min(100%,420px);text-align:center">
@@ -76,6 +76,9 @@ const KEY='myDebtTracker_v1';let debts=[],history=[],savings=[],editingId=null,e
 const $=id=>document.getElementById(id),money=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 let appLocked=false;
 const passkeyFlagKey='mdt_passkey_registered_v1';
+const appLockPrefKey='mdt_app_lock_enabled_v1';
+function lockEnabledFor(id){return localStorage.getItem(appLockPrefKey+'_'+id)!=='off';}
+function updateSecurityUI(registered){const enabled=!!user&&registered&&lockEnabledFor(user.id);$('appLockToggle').checked=enabled;$('appLockToggle').disabled=!registered;$('removePasskey').style.display=registered?'inline-block':'none';$('securityStatus').textContent=registered?(enabled?'Enabled — Face ID required on return':'Disabled — passkey saved'):'No passkey registered';}
 function setLocked(locked){
  appLocked=locked;
  $('appLock').classList.toggle('hidden',!locked);
@@ -92,14 +95,16 @@ async function syncPasskeyStatus(){
   if(registered){
    localStorage.setItem(passkeyFlagKey,user.id);
    $('enablePasskey').textContent='Passkey enabled';
-   message($('passkeyMsg'),'A passkey is already registered for this account. Use Unlock with Face ID whenever you return to the app.');
+   updateSecurityUI(true);
   }else{
    localStorage.removeItem(passkeyFlagKey);
    $('enablePasskey').textContent='Enable Face ID / Passkey';
+   updateSecurityUI(false);
   }
   return registered;
  }catch(e){
   console.warn('Could not check passkey status:',e);
+  updateSecurityUI(passkeyFlagFor(user.id));
   return passkeyFlagFor(user.id);
  }
 }
@@ -116,7 +121,7 @@ async function enterApp(){
  $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userTag').textContent=u.email||'ACCOUNT';
  try{
   const hasPasskey=await syncPasskeyStatus();
-  if(hasPasskey||passkeyFlagFor(u.id))setLocked(true);
+  if((hasPasskey||passkeyFlagFor(u.id))&&lockEnabledFor(u.id))setLocked(true);
   let p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).maybeSingle();
   if(p.error)throw p.error;
   if(!p.data){const created=await supabase.from('profiles').insert({user_id:u.id,display_name:(u.email||'').split('@')[0],app_name:'MY DEBT TRACKER'});if(created.error)throw created.error;p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).single();if(p.error)throw p.error}
@@ -266,32 +271,48 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('settingsModal').c
 document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeChoice));
 applyLanguage();
 
-$('enablePasskey').onclick=async()=>{
+async function registerPasskey(){
  $('enablePasskey').disabled=true;
  try{
   if(!user)throw new Error('Please log in first.');
   const existing=await supabase.auth.passkey.list();
   if(existing.error)throw existing.error;
-  if(Array.isArray(existing.data)&&existing.data.length){
-   localStorage.setItem(passkeyFlagKey,user.id);
-   $('enablePasskey').textContent='Passkey enabled';
-   message($('passkeyMsg'),'A passkey is already registered for this account. No need to register again. Use Unlock with Face ID when you return to the app.');
-   return;
-  }
+  if(Array.isArray(existing.data)&&existing.data.length){localStorage.setItem(passkeyFlagKey,user.id);localStorage.removeItem(appLockPrefKey+'_'+user.id);updateSecurityUI(true);message($('passkeyMsg'),'Passkey already registered. App Lock is enabled.');return true;}
   const {data,error}=await supabase.auth.registerPasskey();
   if(error)throw error;
-  localStorage.setItem(passkeyFlagKey,user.id);
-  $('enablePasskey').textContent='Passkey enabled';
-  message($('passkeyMsg'),'Passkey registered successfully. App Lock is now enabled for this device.');
+  localStorage.setItem(passkeyFlagKey,user.id);localStorage.removeItem(appLockPrefKey+'_'+user.id);updateSecurityUI(true);message($('passkeyMsg'),'Passkey registered. App Lock is enabled.');return true;
  }catch(e){
   const code=e?.code||e?.name||'';
   if(code==='webauthn_credential_exists'||/previously registered|already registered/i.test(e?.message||'')){
-   localStorage.setItem(passkeyFlagKey,user.id);
-   $('enablePasskey').textContent='Passkey enabled';
-   message($('passkeyMsg'),'This iPhone is already registered. Passkey enabled — use Unlock with Face ID when you return to the app.');
-  }else message($('passkeyMsg'),e.message||'Could not register passkey.',true);
+   localStorage.setItem(passkeyFlagKey,user.id);localStorage.removeItem(appLockPrefKey+'_'+user.id);updateSecurityUI(true);message($('passkeyMsg'),'This iPhone is already registered. App Lock is enabled.');return true;
+  }
+  message($('passkeyMsg'),e.message||'Could not register passkey.',true);return false;
+ }finally{$('enablePasskey').disabled=false}
+}
+$('enablePasskey').onclick=registerPasskey;
+$('appLockToggle').onchange=async()=>{
+ if(!user)return;
+ if($('appLockToggle').checked){
+  const ok=await registerPasskey();
+  if(!ok){$('appLockToggle').checked=false;updateSecurityUI(passkeyFlagFor(user.id));return;}
+  updateSecurityUI(true);
+ }else{
+  localStorage.setItem(appLockPrefKey+'_'+user.id,'off');
+  setLocked(false);
+  updateSecurityUI(true);
+  message($('passkeyMsg'),'App Lock disabled. Your passkey remains registered.');
  }
- finally{$('enablePasskey').disabled=false}
+};
+$('removePasskey').onclick=async()=>{
+ if(!user)return;
+ if(!confirm('Remove all passkeys registered to this account? You will no longer be able to unlock or sign in with these passkeys until you register again.'))return;
+ const btn=$('removePasskey');btn.disabled=true;
+ try{
+  const {data,error}=await supabase.auth.passkey.list();if(error)throw error;
+  for(const item of (data||[])){const result=await supabase.auth.passkey.delete({passkeyId:item.id});if(result.error)throw result.error;}
+  localStorage.removeItem(passkeyFlagKey);localStorage.removeItem(appLockPrefKey+'_'+user.id);setLocked(false);updateSecurityUI(false);message($('passkeyMsg'),'Passkey removed. Your Supabase account remains signed in.');
+ }catch(e){message($('passkeyMsg'),e.message||'Could not remove passkey.',true);}
+ finally{btn.disabled=false}
 };
 $('unlockPasskey').onclick=async()=>{
  $('unlockPasskey').disabled=true;
@@ -304,10 +325,10 @@ $('unlockPasskey').onclick=async()=>{
  finally{$('unlockPasskey').disabled=false}
 };
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='hidden'&&user&&passkeyFlagFor(user.id))setLocked(true);
+ if(document.visibilityState==='hidden'&&user&&passkeyFlagFor(user.id)&&lockEnabledFor(user.id))setLocked(true);
 });
-window.addEventListener('pagehide',()=>{if(user&&passkeyFlagFor(user.id))setLocked(true)});
-window.addEventListener('pageshow',()=>{if(user&&passkeyFlagFor(user.id)&&document.visibilityState==='visible')setLocked(true)});
+window.addEventListener('pagehide',()=>{if(user&&passkeyFlagFor(user.id)&&lockEnabledFor(user.id))setLocked(true)});
+window.addEventListener('pageshow',()=>{if(user&&passkeyFlagFor(user.id)&&lockEnabledFor(user.id)&&document.visibilityState==='visible')setLocked(true)});
 updateKindFields();setTab('debt');supabase.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY'){setTimeout(showRecoveryForm,0);return;}
  if(session?.user&&!user){setTimeout(enterApp,0)}
