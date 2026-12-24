@@ -83,13 +83,46 @@ function setLocked(locked){
  else {$('app').removeAttribute('aria-hidden');$('unlockMsg').classList.add('hidden');}
 }
 function passkeyFlagFor(id){return localStorage.getItem(passkeyFlagKey)===id;}
+async function syncPasskeyStatus(){
+ if(!user)return false;
+ try{
+  const {data,error}=await supabase.auth.passkey.list();
+  if(error)throw error;
+  const registered=Array.isArray(data)&&data.length>0;
+  if(registered){
+   localStorage.setItem(passkeyFlagKey,user.id);
+   $('enablePasskey').textContent='Passkey enabled';
+   message($('passkeyMsg'),'A passkey is already registered for this account. Use Unlock with Face ID whenever you return to the app.');
+  }else{
+   localStorage.removeItem(passkeyFlagKey);
+   $('enablePasskey').textContent='Enable Face ID / Passkey';
+  }
+  return registered;
+ }catch(e){
+  console.warn('Could not check passkey status:',e);
+  return passkeyFlagFor(user.id);
+ }
+}
 function message(el,msg,bad=false){el.textContent=msg;el.classList.remove('hidden','error');if(bad)el.classList.add('error')}
 function showAuth(msg=''){ $('auth').classList.remove('hidden');$('app').classList.add('hidden');if(msg)message($('authMsg'),msg,true)}
 function toDb(d){const day=d.date?Number(d.date.slice(8,10)):null;return {user_id:user.id,name:d.name,type:d.kind,monthly_payment:Number(d.payment),balance:d.kind==='recurring'?null:Number(d.balance),months_remaining:d.kind==='debt'?Number(d.months):null,due_day:day,due_date:d.date||null,notes:''}}
 function fromDb(d){const date=d.due_date|| (d.due_day?nextDueDate(d.due_day):'');return {id:d.id,kind:['recurring','credit_card','variable'].includes(d.type)?d.type:'debt',name:d.name,balance:d.balance,initial:d.balance,payment:d.monthly_payment,months:d.months_remaining,date}}
 async function loadCloud(){const [dr,hr,sr]=await Promise.all([supabase.from('debts').select('*').order('created_at',{ascending:true}),supabase.from('payment_history').select('id,debt_id,amount,paid_at,notes,previous_balance,previous_months_remaining,previous_due_date,debts(name)').order('paid_at',{ascending:false}).limit(30),supabase.from('savings').select('*').order('created_at',{ascending:true})]);if(dr.error)throw dr.error;if(hr.error)throw hr.error;if(sr.error)throw new Error('Savings table is not set up yet. Run the SQL setup provided with this version. '+sr.error.message);debts=dr.data.map(fromDb);history=hr.data.map(x=>({id:x.id,debt_id:x.debt_id,name:x.debts?.name||'Debt record',amount:x.amount,paid_at:x.paid_at,date:new Date(x.paid_at).toLocaleDateString('en-MY'),previous_balance:x.previous_balance,previous_months_remaining:x.previous_months_remaining,previous_due_date:x.previous_due_date}));savings=sr.data;render()}
 async function migrateLocalIfEmpty(){if(debts.length)return;let old;try{old=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return}if(!Array.isArray(old.debts)||!old.debts.length)return;const rows=old.debts.map(d=>toDb(d));const ins=await supabase.from('debts').insert(rows).select();if(ins.error)throw ins.error;const byName=new Map(ins.data.map(x=>[x.name,x.id]));const oldHistory=Array.isArray(old.history)?old.history:[];for(const h of oldHistory){const id=byName.get(h.name);if(id)await supabase.from('payment_history').insert({user_id:user.id,debt_id:id,amount:Number(h.amount)||0,paid_at:new Date().toISOString(),notes:'Old record migration'})}await loadCloud();message($('authMsg'),'Old records were successfully migrated to Supabase.');}
-async function enterApp(){const {data:{user:u}}=await supabase.auth.getUser();if(!u){showAuth();return}user=u;if(passkeyFlagFor(u.id))setLocked(true);$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userTag').textContent=u.email||'ACCOUNT';try{let p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).maybeSingle();if(p.error)throw p.error;if(!p.data){const created=await supabase.from('profiles').insert({user_id:u.id,display_name:(u.email||'').split('@')[0],app_name:'MY DEBT TRACKER'});if(created.error)throw created.error;p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).single();if(p.error)throw p.error}applyBrand(p.data);await loadCloud();await migrateLocalIfEmpty()}catch(e){showAuth('Unable to load database: '+e.message)}}
+async function enterApp(){
+ const {data:{user:u}}=await supabase.auth.getUser();
+ if(!u){showAuth();return}
+ user=u;
+ $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userTag').textContent=u.email||'ACCOUNT';
+ try{
+  const hasPasskey=await syncPasskeyStatus();
+  if(hasPasskey||passkeyFlagFor(u.id))setLocked(true);
+  let p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).maybeSingle();
+  if(p.error)throw p.error;
+  if(!p.data){const created=await supabase.from('profiles').insert({user_id:u.id,display_name:(u.email||'').split('@')[0],app_name:'MY DEBT TRACKER'});if(created.error)throw created.error;p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).single();if(p.error)throw p.error}
+  applyBrand(p.data);await loadCloud();await migrateLocalIfEmpty();
+ }catch(e){showAuth('Unable to load database: '+e.message)}
+}
 function applyBrand(profile){const name=(profile?.app_name||'MY DEBT TRACKER').trim()||'MY DEBT TRACKER';$('appName').textContent=name;$('authTitle').textContent='Login '+name;document.title=name;if(profile?.logo_data)$('appLogo').src=profile.logo_data;else $('appLogo').src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%230b1118%22/%3E%3Ccircle cx=%2250%22 cy=%2248%22 r=%2232%22 fill=%22%23d99b24%22 stroke=%22%23ffe08a%22 stroke-width=%224%22/%3E%3Ctext x=%2250%22 y=%2265%22 text-anchor=%22middle%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22white%22%3E$%3C/text%3E%3Cpath d=%22M12 22 L28 31 L15 34 M88 22 L72 31 L85 34%22 fill=%22none%22 stroke=%22%2362dfad%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E';}
 async function saveBrand(updates){if(!user)return;const {error}=await supabase.from('profiles').update(updates).eq('user_id',user.id);if(error){alert('Could not save your branding: '+error.message);return false}const {data,error:readError}=await supabase.from('profiles').select('app_name,logo_data').eq('user_id',user.id).single();if(readError){alert(readError.message);return false}applyBrand(data);return true}
 async function editAppName(){if(!user){alert('Please log in to edit your app name.');return}const choice=prompt('Enter your app name:', $('appName').textContent);if(choice===null)return;const name=choice.trim();if(!name||name.length>32){alert('Please enter a name between 1 and 32 characters.');return}await saveBrand({app_name:name})}
@@ -237,12 +270,27 @@ $('enablePasskey').onclick=async()=>{
  $('enablePasskey').disabled=true;
  try{
   if(!user)throw new Error('Please log in first.');
+  const existing=await supabase.auth.passkey.list();
+  if(existing.error)throw existing.error;
+  if(Array.isArray(existing.data)&&existing.data.length){
+   localStorage.setItem(passkeyFlagKey,user.id);
+   $('enablePasskey').textContent='Passkey enabled';
+   message($('passkeyMsg'),'A passkey is already registered for this account. No need to register again. Use Unlock with Face ID when you return to the app.');
+   return;
+  }
   const {data,error}=await supabase.auth.registerPasskey();
   if(error)throw error;
   localStorage.setItem(passkeyFlagKey,user.id);
-  message($('passkeyMsg'),'Passkey registered successfully on this device. App Lock will activate when you leave the app.');
   $('enablePasskey').textContent='Passkey enabled';
- }catch(e){message($('passkeyMsg'),e.message||'Could not register passkey.',true)}
+  message($('passkeyMsg'),'Passkey registered successfully. App Lock is now enabled for this device.');
+ }catch(e){
+  const code=e?.code||e?.name||'';
+  if(code==='webauthn_credential_exists'||/previously registered|already registered/i.test(e?.message||'')){
+   localStorage.setItem(passkeyFlagKey,user.id);
+   $('enablePasskey').textContent='Passkey enabled';
+   message($('passkeyMsg'),'This iPhone is already registered. Passkey enabled — use Unlock with Face ID when you return to the app.');
+  }else message($('passkeyMsg'),e.message||'Could not register passkey.',true);
+ }
  finally{$('enablePasskey').disabled=false}
 };
 $('unlockPasskey').onclick=async()=>{
