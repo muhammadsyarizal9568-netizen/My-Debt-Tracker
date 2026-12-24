@@ -33,26 +33,44 @@ body[data-theme="navy"]{--bg:#0b1428;--panel:#14213b;--panel2:#1e3152;--muted:#a
 <button class="primary" id="saveNewPassword" type="button">Update password</button>
 <div id="resetMsg" class="notice hidden"></div>
 </div></section>
-<div id="app" class="hidden"><section class="summary"><small>TOTAL OUTSTANDING DEBT</small><div class="big" id="total">RM 0.00</div><div class="stats"><div class="stat"><span>Monthly commitments</span><b id="monthly">RM 0.00</b></div><div class="stat"><span>Active debts</span><b id="count">0</b></div></div></section>
+<div id="app" class="hidden"><section class="authbox" id="securityBox"><h2>Security</h2><p>Set up a passkey on this iPhone to unlock your finance app with Face ID or your device passcode.</p><button class="secondary" id="enablePasskey" type="button">Enable Face ID / Passkey</button><div id="passkeyMsg" class="notice hidden"></div></section><section class="summary"><small>TOTAL OUTSTANDING DEBT</small><div class="big" id="total">RM 0.00</div><div class="stats"><div class="stat"><span>Monthly commitments</span><b id="monthly">RM 0.00</b></div><div class="stat"><span>Active debts</span><b id="count">0</b></div></div></section>
 <div class="sectionhead"><h2>My Finance</h2></div><nav class="tabs" aria-label="Finance sections"><button class="tabbtn active" data-tab="debt">Debt</button><button class="tabbtn" data-tab="commitment">Commitment</button><button class="tabbtn" data-tab="saving">Savings</button></nav><div class="sectionhead"><h2 id="listTitle">Debt list</h2><button class="primary" id="showForm">+ Add</button></div>
 <form id="debtForm"><div class="field"><label for="kind">Record type</label><select id="kind"><option value="debt">Debt (with balance)</option><option value="recurring">Fixed monthly commitment</option><option value="credit_card">Credit card (flexible payment)</option><option value="variable">Variable bill (utilities)</option></select></div><div class="field"><label for="name">Debt / commitment name</label><input id="name" required maxlength="45" placeholder="Example: Personal Loan / House rent"></div><div class="formgrid"><div class="field" id="balanceField"><label for="balance" id="balanceLabel">Outstanding balance (RM)</label><input id="balance" type="number" min="0.01" step="0.01" placeholder="5000"></div><div class="field"><label for="payment" id="paymentLabel">Monthly payment (RM)</label><input id="payment" type="number" min="0.01" step="0.01" required placeholder="250"></div><div class="field" id="monthsField"><label for="months">Months remaining</label><input id="months" type="number" min="1" step="1" placeholder="20"></div><div class="field"><label for="date">Next payment date</label><input id="date" type="date"></div></div><div class="formbuttons"><button type="button" class="secondary" id="cancel">Cancel</button><button class="primary" type="submit" id="saveButton">Save debt</button></div></form>
 <section id="debtTab" class="tabsection"><section id="upcomingSection" class="duepanel hidden"><div class="sectionhead" style="margin:0 0 6px"><h2>Upcoming Payments</h2><span class="muted">Next 7 days</span></div><div id="upcoming"></div></section><div class="sectionhead"><h2>Debts</h2></div><div id="debtList"></div><div class="history" id="history"></div></section><section id="commitmentTab" class="tabsection hidden"><section class="duepanel"><div class="sectionhead" style="margin:0 0 6px"><h2>Upcoming Commitments</h2><span class="muted">Next 30 days</span></div><div id="commitUpcoming"></div></section><div class="sectionhead"><h2>Monthly Commitments</h2></div><div id="commitmentList"></div></section><section id="savingTab" class="tabsection hidden"><div class="saving-total"><span class="muted">TOTAL SAVINGS</span><b id="savingTotal">RM 0.00</b></div><form id="savingForm"><div class="field"><label for="savingName">Savings name</label><input id="savingName" required maxlength="45" placeholder="Example: Emergency Fund"></div><div class="formgrid"><div class="field"><label for="savingBalance">Current amount (RM)</label><input id="savingBalance" type="number" min="0" step="0.01" required placeholder="0"></div><div class="field"><label for="savingTarget">Target amount (RM, optional)</label><input id="savingTarget" type="number" min="0" step="0.01" placeholder="10000"></div></div><div class="formbuttons"><button type="button" class="secondary" id="cancelSaving">Cancel</button><button class="primary" type="submit">Save savings</button></div></form><div id="savingList"></div></section><div style="display:flex;justify-content:center;margin-top:20px"><button class="secondary" id="logout">Log out</button></div><div class="foot">Your debt data is saved in your Supabase account.</div></div>
 </main>
+<div id="appLock" class="hidden" style="position:fixed;inset:0;z-index:99999;background:#10131c;display:flex;align-items:center;justify-content:center;padding:24px">
+ <div class="authbox" style="width:min(100%,420px);text-align:center">
+  <div style="font-size:42px;margin-bottom:12px">🔒</div>
+  <h2>MY DEBT TRACKER LOCKED</h2>
+  <p>Authenticate with your passkey to view your financial information.</p>
+  <button class="primary" id="unlockPasskey" type="button">Unlock with Face ID</button>
+  <div id="unlockMsg" class="notice hidden"></div>
+ </div>
+</div>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.105.0';
 const SUPABASE_URL='https://opvqmpjdwyusndusphsk.supabase.co';
 const SUPABASE_KEY='sb_publishable_ORsV3pztHZxUcTJO6lL8lA_b0TC1HBw';
 const APP_URL='https://muhammadsyarizal9568-netizen.github.io/My-Debt-Tracker/';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{experimental:{passkey:true}}});
 const KEY='myDebtTracker_v1';let debts=[],history=[],savings=[],editingId=null,editingSavingId=null,user=null,isSignup=false,activeTab='debt';
 const $=id=>document.getElementById(id),money=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+let appLocked=false;
+const passkeyFlagKey='mdt_passkey_registered_v1';
+function setLocked(locked){
+ appLocked=locked;
+ $('appLock').classList.toggle('hidden',!locked);
+ if(locked){$('app').setAttribute('aria-hidden','true');}
+ else {$('app').removeAttribute('aria-hidden');$('unlockMsg').classList.add('hidden');}
+}
+function passkeyFlagFor(id){return localStorage.getItem(passkeyFlagKey)===id;}
 function message(el,msg,bad=false){el.textContent=msg;el.classList.remove('hidden','error');if(bad)el.classList.add('error')}
 function showAuth(msg=''){ $('auth').classList.remove('hidden');$('app').classList.add('hidden');if(msg)message($('authMsg'),msg,true)}
 function toDb(d){const day=d.date?Number(d.date.slice(8,10)):null;return {user_id:user.id,name:d.name,type:d.kind,monthly_payment:Number(d.payment),balance:d.kind==='recurring'?null:Number(d.balance),months_remaining:d.kind==='debt'?Number(d.months):null,due_day:day,due_date:d.date||null,notes:''}}
 function fromDb(d){const date=d.due_date|| (d.due_day?nextDueDate(d.due_day):'');return {id:d.id,kind:['recurring','credit_card','variable'].includes(d.type)?d.type:'debt',name:d.name,balance:d.balance,initial:d.balance,payment:d.monthly_payment,months:d.months_remaining,date}}
 async function loadCloud(){const [dr,hr,sr]=await Promise.all([supabase.from('debts').select('*').order('created_at',{ascending:true}),supabase.from('payment_history').select('id,debt_id,amount,paid_at,notes,previous_balance,previous_months_remaining,previous_due_date,debts(name)').order('paid_at',{ascending:false}).limit(30),supabase.from('savings').select('*').order('created_at',{ascending:true})]);if(dr.error)throw dr.error;if(hr.error)throw hr.error;if(sr.error)throw new Error('Savings table is not set up yet. Run the SQL setup provided with this version. '+sr.error.message);debts=dr.data.map(fromDb);history=hr.data.map(x=>({id:x.id,debt_id:x.debt_id,name:x.debts?.name||'Debt record',amount:x.amount,paid_at:x.paid_at,date:new Date(x.paid_at).toLocaleDateString('en-MY'),previous_balance:x.previous_balance,previous_months_remaining:x.previous_months_remaining,previous_due_date:x.previous_due_date}));savings=sr.data;render()}
 async function migrateLocalIfEmpty(){if(debts.length)return;let old;try{old=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return}if(!Array.isArray(old.debts)||!old.debts.length)return;const rows=old.debts.map(d=>toDb(d));const ins=await supabase.from('debts').insert(rows).select();if(ins.error)throw ins.error;const byName=new Map(ins.data.map(x=>[x.name,x.id]));const oldHistory=Array.isArray(old.history)?old.history:[];for(const h of oldHistory){const id=byName.get(h.name);if(id)await supabase.from('payment_history').insert({user_id:user.id,debt_id:id,amount:Number(h.amount)||0,paid_at:new Date().toISOString(),notes:'Old record migration'})}await loadCloud();message($('authMsg'),'Old records were successfully migrated to Supabase.');}
-async function enterApp(){const {data:{user:u}}=await supabase.auth.getUser();if(!u){showAuth();return}user=u;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userTag').textContent=u.email||'ACCOUNT';try{let p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).maybeSingle();if(p.error)throw p.error;if(!p.data){const created=await supabase.from('profiles').insert({user_id:u.id,display_name:(u.email||'').split('@')[0],app_name:'MY DEBT TRACKER'});if(created.error)throw created.error;p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).single();if(p.error)throw p.error}applyBrand(p.data);await loadCloud();await migrateLocalIfEmpty()}catch(e){showAuth('Unable to load database: '+e.message)}}
+async function enterApp(){const {data:{user:u}}=await supabase.auth.getUser();if(!u){showAuth();return}user=u;if(passkeyFlagFor(u.id))setLocked(true);$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userTag').textContent=u.email||'ACCOUNT';try{let p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).maybeSingle();if(p.error)throw p.error;if(!p.data){const created=await supabase.from('profiles').insert({user_id:u.id,display_name:(u.email||'').split('@')[0],app_name:'MY DEBT TRACKER'});if(created.error)throw created.error;p=await supabase.from('profiles').select('user_id,app_name,logo_data').eq('user_id',u.id).single();if(p.error)throw p.error}applyBrand(p.data);await loadCloud();await migrateLocalIfEmpty()}catch(e){showAuth('Unable to load database: '+e.message)}}
 function applyBrand(profile){const name=(profile?.app_name||'MY DEBT TRACKER').trim()||'MY DEBT TRACKER';$('appName').textContent=name;$('authTitle').textContent='Login '+name;document.title=name;if(profile?.logo_data)$('appLogo').src=profile.logo_data;else $('appLogo').src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%230b1118%22/%3E%3Ccircle cx=%2250%22 cy=%2248%22 r=%2232%22 fill=%22%23d99b24%22 stroke=%22%23ffe08a%22 stroke-width=%224%22/%3E%3Ctext x=%2250%22 y=%2265%22 text-anchor=%22middle%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22white%22%3E$%3C/text%3E%3Cpath d=%22M12 22 L28 31 L15 34 M88 22 L72 31 L85 34%22 fill=%22none%22 stroke=%22%2362dfad%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E';}
 async function saveBrand(updates){if(!user)return;const {error}=await supabase.from('profiles').update(updates).eq('user_id',user.id);if(error){alert('Could not save your branding: '+error.message);return false}const {data,error:readError}=await supabase.from('profiles').select('app_name,logo_data').eq('user_id',user.id).single();if(readError){alert(readError.message);return false}applyBrand(data);return true}
 async function editAppName(){if(!user){alert('Please log in to edit your app name.');return}const choice=prompt('Enter your app name:', $('appName').textContent);if(choice===null)return;const name=choice.trim();if(!name||name.length>32){alert('Please enter a name between 1 and 32 characters.');return}await saveBrand({app_name:name})}
@@ -105,7 +123,7 @@ $('saveNewPassword').onclick=async()=>{
     finally{$('saveNewPassword').disabled=false;}
 };
 $('authSubmit').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6){message($('authMsg'),'Enter a valid email and a password of at least 6 characters.',true);return}$('authSubmit').disabled=true;try{if(isSignup){const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:APP_URL}});if(error)throw error;if(!data.session){message($('authMsg'),'Account created. Check your email for confirmation, then log in.');}else await enterApp()}else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await enterApp()}}catch(e){message($('authMsg'),e.message,true)}finally{$('authSubmit').disabled=false}};
-$('logout').onclick=async()=>{await supabase.auth.signOut();user=null;debts=[];history=[];savings=[];showAuth('You have logged out.')};
+$('logout').onclick=async()=>{await supabase.auth.signOut();setLocked(false);user=null;debts=[];history=[];savings=[];showAuth('You have logged out.')};
 async function confirmDeleteWithPassword(label){
  if(!confirm('Delete '+label+'? This action cannot be undone.'))return false;
  const email=user?.email;
@@ -194,6 +212,33 @@ $('themeBtn').onclick=cycleTheme;
 $('themeBtn').textContent='Theme: '+appTheme[0].toUpperCase()+appTheme.slice(1);
 applyLanguage();
 
+$('enablePasskey').onclick=async()=>{
+ $('enablePasskey').disabled=true;
+ try{
+  if(!user)throw new Error('Please log in first.');
+  const {data,error}=await supabase.auth.registerPasskey();
+  if(error)throw error;
+  localStorage.setItem(passkeyFlagKey,user.id);
+  message($('passkeyMsg'),'Passkey registered successfully on this device. App Lock will activate when you leave the app.');
+  $('enablePasskey').textContent='Passkey enabled';
+ }catch(e){message($('passkeyMsg'),e.message||'Could not register passkey.',true)}
+ finally{$('enablePasskey').disabled=false}
+};
+$('unlockPasskey').onclick=async()=>{
+ $('unlockPasskey').disabled=true;
+ try{
+  const {data,error}=await supabase.auth.signInWithPasskey();
+  if(error)throw error;
+  if(!user||data.user?.id!==user.id)throw new Error('This passkey belongs to a different account. The app remains locked.');
+  setLocked(false);
+ }catch(e){message($('unlockMsg'),e.message||'Passkey authentication failed.',true)}
+ finally{$('unlockPasskey').disabled=false}
+};
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'&&user&&passkeyFlagFor(user.id))setLocked(true);
+});
+window.addEventListener('pagehide',()=>{if(user&&passkeyFlagFor(user.id))setLocked(true)});
+window.addEventListener('pageshow',()=>{if(user&&passkeyFlagFor(user.id)&&document.visibilityState==='visible')setLocked(true)});
 updateKindFields();setTab('debt');supabase.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY'){setTimeout(showRecoveryForm,0);return;}
  if(session?.user&&!user){setTimeout(enterApp,0)}
